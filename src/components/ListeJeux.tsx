@@ -8,7 +8,11 @@ import { noterPositionCatalogue } from "@/lib/catalogue/defilement";
 import { decouperFrise } from "@/lib/catalogue/frise";
 import { premiersDesGroupes } from "@/lib/catalogue/lots";
 import { titreAffiche } from "@/lib/catalogue/titre";
-import { REGIONS, type VersionAffichee } from "@/lib/catalogue/types";
+import {
+  REGIONS,
+  type Marche,
+  type VersionAffichee,
+} from "@/lib/catalogue/types";
 import {
   CLASSES_GRILLE,
   TAILLES_JAQUETTE,
@@ -16,6 +20,7 @@ import {
   type NiveauZoom,
 } from "@/lib/catalogue/zoom";
 import {
+  affichePossedee,
   possede,
   possedeAmiibo,
   possedeGuide,
@@ -47,6 +52,7 @@ type Props = {
   vue: "grille" | "liste" | "frise";
   /** Niveau de zoom en vue grille (1 / 2 / 3 col. mobile · 4 / 6 / 8 col. bureau). */
   zoom?: NiveauZoom;
+  marche: Marche;
   versions: VersionAffichee[];
   groupes: { titre: string | null; versions: VersionAffichee[] }[];
   /** Versions possédées (US-16) ; `null` pour un visiteur : aucune étiquette verte. */
@@ -95,6 +101,7 @@ function compte(versions: VersionAffichee[], aujourdhui: string): string {
 export const ListeJeux = memo(function ListeJeux({
   vue,
   zoom = ZOOM_PAR_DEFAUT,
+  marche,
   versions,
   groupes,
   possessions,
@@ -111,6 +118,9 @@ export const ListeJeux = memo(function ListeJeux({
   // Étiquettes JAP / US / PAL en vert pour les versions possédées (US-16) ; rien pour un visiteur.
   const possedees = (v: VersionAffichee) =>
     possessions ? REGIONS.filter((r) => possede(possessions, v.jeu.id, r)) : [];
+  // Fanion vert sur la jaquette si la version affichée (ou une version sur « Tous ») est possédée.
+  const jeuPossede = (v: VersionAffichee) =>
+    !!possessions && affichePossedee(possessions, v, marche);
   // Étiquettes JAP / US / PAL en rose avec étoile pour les versions en liste de souhaits.
   const souhaitees = (v: VersionAffichee) =>
     souhaits ? REGIONS.filter((r) => souhaite(souhaits, v.jeu.id, r)) : [];
@@ -133,6 +143,7 @@ export const ListeJeux = memo(function ListeJeux({
           lien={lien}
           surClic={noter}
           aVenir={(v) => estAVenir(v, aujourdhui)}
+          jeuPossede={jeuPossede}
           amiiboPossede={amiiboPossede}
           amiiboSouhaite={amiiboSouhaite}
           guidePossede={guidePossede}
@@ -165,7 +176,7 @@ export const ListeJeux = memo(function ListeJeux({
                     >
                       {v.guide ? (
                         <>
-                          <div className="relative">
+                          <div className="relative overflow-hidden rounded-md">
                             <CouvertureCarte v={v} />
                             {guidePossede(v) ? (
                               <MarquePossede surPhoto compact={compact} />
@@ -198,7 +209,7 @@ export const ListeJeux = memo(function ListeJeux({
                         </>
                       ) : v.amiibo ? (
                         <>
-                          <div className="relative">
+                          <div className="relative overflow-hidden rounded-md">
                             <ImageCarteAmiibo
                               v={v}
                               sizes={TAILLES_JAQUETTE[zoom]}
@@ -236,7 +247,7 @@ export const ListeJeux = memo(function ListeJeux({
                         </>
                       ) : (
                         <>
-                          <div className="relative">
+                          <div className="relative overflow-hidden rounded-md">
                             <Jaquette
                               sortie={v.sortie}
                               titre={titreAffiche(v)}
@@ -248,6 +259,9 @@ export const ListeJeux = memo(function ListeJeux({
                               note={v.jeu.metacritic}
                               petite={compact}
                             />
+                            {jeuPossede(v) && (
+                              <MarquePossede surPhoto compact={compact} />
+                            )}
                           </div>
                           <div
                             className={`flex flex-col ${compact ? "gap-0.5" : "gap-[3px]"}`}
