@@ -46,7 +46,6 @@ import { Disponibilite } from "./Disponibilite";
 import { EtiquetteAVenir } from "./EtiquetteAVenir";
 import { Frise } from "./Frise";
 import { Jaquette } from "./Jaquette";
-import { NoteMetacritic } from "./NoteMetacritic";
 
 type Props = {
   vue: "grille" | "liste" | "frise";
@@ -267,10 +266,6 @@ export const ListeJeux = memo(function ListeJeux({
                               consoleSlug={v.jeu.console.slug}
                               sizes={TAILLES_JAQUETTE[zoom]}
                             />
-                            <NoteMetacritic
-                              note={v.jeu.metacritic}
-                              petite={compact}
-                            />
                             {jeuPossede(v) && (
                               <MarquePossede surPhoto compact={compact} />
                             )}
@@ -376,7 +371,7 @@ export const ListeJeux = memo(function ListeJeux({
                         </>
                       ) : (
                         <>
-                          <div className="relative w-[54px] shrink-0">
+                          <div className="w-[54px] shrink-0">
                             <Jaquette
                               sortie={v.sortie}
                               titre={titreAffiche(v)}
@@ -385,7 +380,6 @@ export const ListeJeux = memo(function ListeJeux({
                               sizes="54px"
                               petite
                             />
-                            <NoteMetacritic note={v.jeu.metacritic} petite />
                           </div>
                           <div className="flex min-w-0 flex-1 flex-col gap-1">
                             <span className="text-sm leading-tight font-semibold">
