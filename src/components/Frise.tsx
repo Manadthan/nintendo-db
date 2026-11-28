@@ -87,7 +87,11 @@ export function Frise({
                   className="group flex w-[calc(50%-20px)] flex-col gap-1"
                 >
                   {v.guide ? (
-                    <div className="relative overflow-hidden rounded-md">
+                    <div
+                      className={`relative overflow-hidden rounded-md ${
+                        guidePossede(v) ? "ring-2 ring-possede" : ""
+                      }`}
+                    >
                       <CouvertureCarte v={v} />
                       {guidePossede(v) ? (
                         <MarquePossede surPhoto />
@@ -96,7 +100,11 @@ export function Frise({
                       )}
                     </div>
                   ) : v.amiibo ? (
-                    <div className="relative overflow-hidden rounded-xl">
+                    <div
+                      className={`relative overflow-hidden rounded-xl ${
+                        amiiboPossede(v) ? "ring-2 ring-possede" : ""
+                      }`}
+                    >
                       <ImageCarteAmiibo
                         v={v}
                         sizes="(max-width: 672px) 45vw, 300px"
@@ -109,7 +117,11 @@ export function Frise({
                       )}
                     </div>
                   ) : (
-                    <div className="relative overflow-hidden rounded-md">
+                    <div
+                      className={`relative overflow-hidden rounded-md ${
+                        jeuPossede(v) ? "ring-2 ring-possede" : ""
+                      }`}
+                    >
                       <Jaquette
                         sortie={v.sortie}
                         titre={titreAffiche(v)}

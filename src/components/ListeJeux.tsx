@@ -176,7 +176,11 @@ export const ListeJeux = memo(function ListeJeux({
                     >
                       {v.guide ? (
                         <>
-                          <div className="relative overflow-hidden rounded-md">
+                          <div
+                            className={`relative overflow-hidden rounded-md ${
+                              guidePossede(v) ? "ring-2 ring-possede" : ""
+                            }`}
+                          >
                             <CouvertureCarte v={v} />
                             {guidePossede(v) ? (
                               <MarquePossede surPhoto compact={compact} />
@@ -209,7 +213,11 @@ export const ListeJeux = memo(function ListeJeux({
                         </>
                       ) : v.amiibo ? (
                         <>
-                          <div className="relative overflow-hidden rounded-md">
+                          <div
+                            className={`relative overflow-hidden rounded-md ${
+                              amiiboPossede(v) ? "ring-2 ring-possede" : ""
+                            }`}
+                          >
                             <ImageCarteAmiibo
                               v={v}
                               sizes={TAILLES_JAQUETTE[zoom]}
@@ -247,7 +255,11 @@ export const ListeJeux = memo(function ListeJeux({
                         </>
                       ) : (
                         <>
-                          <div className="relative overflow-hidden rounded-md">
+                          <div
+                            className={`relative overflow-hidden rounded-md ${
+                              jeuPossede(v) ? "ring-2 ring-possede" : ""
+                            }`}
+                          >
                             <Jaquette
                               sortie={v.sortie}
                               titre={titreAffiche(v)}
