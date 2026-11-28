@@ -158,3 +158,96 @@ test("Mon profil résume la collection du collectionneur et ses derniers ajouts 
   await page.reload();
   await expect(caseEurope).not.toBeChecked();
 });
+
+test("sans connexion, la synchronisation CLZ renvoie vers la connexion (US-34)", async ({
+  page,
+}) => {
+  await page.goto("/profil/clz");
+  await expect(page).toHaveURL("/admin/connexion");
+});
+
+test("un collectionneur synchronise sa collection depuis un export CLZ (US-34)", async ({
+  page,
+}) => {
+  await page.goto("/admin/connexion");
+  await page.getByLabel("E-mail").fill(COLLECTIONNEUR_TEST.email);
+  await page.getByLabel("Mot de passe").fill(COLLECTIONNEUR_TEST.password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL("/profil");
+
+  await page
+    .getByRole("link", { name: "Synchroniser ma collection (CLZ)" })
+    .click();
+  await expect(page).toHaveURL("/profil/clz");
+
+  // 1. Import d'un CSV CLZ : Splatoon (Europe) + Kirby (titre US, sans région → PAL par défaut) + jeu Dreamcast ignoré.
+  const csv = [
+    "Platform,Title,Publisher,Region",
+    "Wii U,Splatoon,Nintendo,Europe",
+    "Wii U,Kirby and the Rainbow Curse,Nintendo,",
+    "Dreamcast,ChuChu Rocket!,Sega,Europe",
+  ].join("\n");
+
+  const input = page.getByLabel(/Fichier d'export CLZ/);
+  await input.setInputFiles({
+    name: "export_games.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv, "utf8"),
+  });
+
+  const sectionAjouts = page.getByRole("region", { name: "Jeux à ajouter" });
+  await expect(sectionAjouts).toContainText("Splatoon");
+  await expect(sectionAjouts).toContainText("Kirby and the Rainbow Paintbrush");
+
+  await page
+    .getByRole("button", { name: /Appliquer la synchronisation \(\+2\)/ })
+    .click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({
+        hasText: "Synchronisation enregistrée : 2 ajouts, 0 retrait.",
+      }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Voir mon profil" }).click();
+  await expect(page).toHaveURL("/profil");
+  await expect(
+    page
+      .getByRole("region", { name: "Ma collection" })
+      .getByRole("listitem", { name: /^Wii U : 2 jeux sur \d+$/ }),
+  ).toBeVisible();
+
+  // 2. Ré-import sans les 2 jeux : ils apparaissent dans « Absents de CLZ », décochés par défaut, puis retirés pour nettoyer.
+  await page
+    .getByRole("link", { name: "Synchroniser ma collection (CLZ)" })
+    .click();
+  await expect(page).toHaveURL("/profil/clz");
+
+  await page.getByLabel(/Fichier d'export CLZ/).setInputFiles({
+    name: "vide.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "Platform,Title,Publisher,Region\nDreamcast,ChuChu Rocket!,Sega,Europe\n",
+      "utf8",
+    ),
+  });
+
+  const sectionRetraits = page.getByRole("region", {
+    name: "Jeux absents de CLZ",
+  });
+  await expect(sectionRetraits).toContainText("Splatoon");
+  await sectionRetraits
+    .getByRole("button", { name: "Tout cocher", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: /Appliquer la synchronisation \(\+0 \/ -2\)/ })
+    .click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({
+        hasText: "Synchronisation enregistrée : 0 ajout, 2 retraits.",
+      }),
+  ).toBeVisible();
+});

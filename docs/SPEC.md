@@ -3,10 +3,11 @@
 > Étape 2 du playbook : **quoi construire**, pas comment (les choix techniques vont dans `docs/DESIGN.md`).
 > Source : `intent/intent.md` v1.0.
 >
-> Version 1.58 — 28/11/2026 — statut : **à valider**
+> Version 1.59 — 28/11/2026 — statut : **à valider**
 >
 > | Version | Date | Changements |
 > |---|---|---|
+> | 1.59 | 28/11/2026 | **US-34 — Synchronisation CLZ Cloud** (demande du propriétaire du 28/11) : page `/profil/clz` accessible depuis Mon profil pour importer un export CLZ Games (XML ou CSV), prévisualiser les jeux reconnus (avec région JAP / US / PAL et rapprochements approchés « ≈ ») et les absents de CLZ, puis mettre à jour ses coches « Je l'ai » |
 > | 1.58 | 28/11/2026 | US-17 & US-02 : la pastille de **note Metacritic** est retirée des vignettes du catalogue (grille, liste, frise) ; la note reste sur la fiche jeu, dans le tri « Mieux notés » et dans les statistiques (demande du propriétaire du 28/11) |
 > | 1.57 | 28/11/2026 | US-32 : dans la bande « À venir » sur « Tous », le **titre et la jaquette** suivent la priorité **PAL → US → JAP** (comme US-03), tout en conservant la **date la plus proche** des trois régions (choix du propriétaire du 28/11) |
 > | 1.56 | 28/11/2026 | US-02, US-03, US-32 : dans le catalogue (grille, liste, frise, bande « À venir ») et le tri A → Z, une version japonaise affiche son **titre romanisé** à la place de l'écriture japonaise (repli sur le titre japonais si absent) ; la fiche jeu garde le titre japonais avec le romanisé dessous (choix du propriétaire du 28/11) |
@@ -431,6 +432,26 @@ collectionneur. Une **version** est un jeu dans une région (JAP, US ou PAL).
       complète : Metroid »).
 - [x] **Par région** : 10 et 50 versions japonaises (« Importateur ») ; 10 et 50 versions américaines ; un même jeu
       possédé dans les **3 régions** (« Tour du monde »), puis 10 jeux dans les 3 régions.
+
+#### US-34 — Synchroniser ma collection depuis CLZ Cloud (M, SPEC v1.59)
+*En tant que collectionneur connecté, je mets à jour mes coches « Je l'ai » à partir d'un export CLZ Games (XML ou CSV), depuis mon profil.*
+- [x] Accessible depuis **Mon profil** (`/profil` → `/profil/clz`), réservé au compte connecté (renvoie vers la
+      connexion si visiteur). Aucun secret CLZ ni scraping : le fichier exporté depuis `cloud.clz.com` (XML ou CSV)
+      est lu localement dans le navigateur.
+- [x] Les jeux sur d'autres consoles que Nintendo et les jeux hors collection (`Wish List`, `Sold`…) sont ignorés ;
+      tous les jeux sur consoles Nintendo sont rapprochés du catalogue Nintendo DB (console + titre sur PAL, US, JAP
+      et JAP romanisé), sans filtrer sur le champ éditeur de CLZ (ex. *Bayonetta 2*).
+- [x] Les rapprochements approchés (préfixes de gamme *New Play Control!*, mot « Version », sous-titres légèrement
+      différents) sont signalés par **« ≈ »** ; deux épisodes différents (ex. *Super Mario Galaxy* / *Galaxy 2*) ne
+      sont jamais confondus.
+- [x] La région (JAP / US / PAL) est lue dans CLZ (`Region`), sinon déduite de la console (`Famicom` / `Super Famicom`
+      → JAP), du code-barres JAN (`45`/`49` sur 13 chiffres → JAP), d'une sortie unique, ou de la **région par défaut**
+      choisie (PAL par défaut), et reste modifiable ligne par ligne dans l'aperçu.
+- [x] Un **aperçu avant validation** sépare : **À ajouter** (pré-cochés), **Déjà cochés** (compteur), **Absents de
+      CLZ** (décochés par défaut pour éviter tout retrait accidentel) et **Non reconnus** (filtrables sur éditeur
+      Nintendo dans CLZ, avec lien vers la recherche du catalogue).
+- [x] L'application met à jour uniquement les `possessions` du compte connecté (RLS), rafraîchit `/profil` et le profil
+      public, et peut être relancée régulièrement sans créer de doublon.
 
 ### Administration (propriétaire)
 

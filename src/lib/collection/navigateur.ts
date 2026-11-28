@@ -97,6 +97,12 @@ export function useCollection(): EtatCollection {
   );
 }
 
+/** Relit les possessions et souhaits depuis la base (ex. après une synchronisation en masse depuis CLZ). */
+export async function rechargerCollection(): Promise<void> {
+  charge = true;
+  await charger();
+}
+
 /**
  * Coche ou décoche une version : affichée aussitôt, puis écrite dans la base (la RLS vérifie que la ligne est bien
  * celle du compte connecté). Cocher retire automatiquement de la liste de souhaits. En cas d'échec, la case revient
