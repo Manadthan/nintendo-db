@@ -3,10 +3,11 @@
 > Étape 2 du playbook : **quoi construire**, pas comment (les choix techniques vont dans `docs/DESIGN.md`).
 > Source : `intent/intent.md` v1.0.
 >
-> Version 1.57 — 28/11/2026 — statut : **à valider**
+> Version 1.58 — 28/11/2026 — statut : **à valider**
 >
 > | Version | Date | Changements |
 > |---|---|---|
+> | 1.58 | 28/11/2026 | US-17 & US-02 : la pastille de **note Metacritic** est retirée des vignettes du catalogue (grille, liste, frise) ; la note reste sur la fiche jeu, dans le tri « Mieux notés » et dans les statistiques (demande du propriétaire du 28/11) |
 > | 1.57 | 28/11/2026 | US-32 : dans la bande « À venir » sur « Tous », le **titre et la jaquette** suivent la priorité **PAL → US → JAP** (comme US-03), tout en conservant la **date la plus proche** des trois régions (choix du propriétaire du 28/11) |
 > | 1.56 | 28/11/2026 | US-02, US-03, US-32 : dans le catalogue (grille, liste, frise, bande « À venir ») et le tri A → Z, une version japonaise affiche son **titre romanisé** à la place de l'écriture japonaise (repli sur le titre japonais si absent) ; la fiche jeu garde le titre japonais avec le romanisé dessous (choix du propriétaire du 28/11) |
 > | 1.55 | 28/11/2026 | US-06 & US-32 : deux coches dans le panneau Filtres — **« Déjà sortis uniquement »** (`?avenir=1` si décochée) et **« Avec image uniquement »** (`?sans-image=1` si décochée), toutes deux **cochées par défaut** ; hors bande « À venir » (inchangée) ; `/api/suivi` aligné (choix du propriétaire du 28/11) |
@@ -123,7 +124,7 @@ Priorités : **M** = indispensable (v1), **S** = souhaitable, **C** = bonus.
       recherche, le marché, les filtres et le tri ; tous deux reviennent à la même hauteur (v1.46). L'icône Catalogue de l'en-tête repart du haut, sans filtre.
 - [ ] **Frise** (v1.38) : 3e vue à côté de grille et liste (dernier choix retenu). Une ligne verticale au centre ;
       les jeux, dans l'ordre de leur date de sortie (version du marché choisi), sont placés **en alternance à gauche et
-      à droite** ; chacun montre une **grande jaquette**, avec la note Metacritic, puis le **titre** et la **console**
+      à droite** ; chacun montre une **grande jaquette**, puis le **titre** et la **console**
       dessous (pas d'étiquettes de régions). Seule l'**année** est marquée, au centre de la ligne, et reste visible en
       haut pendant le défilement. La frise ne connaît que les tris par date : la choisir passe un tri A → Z ou par note
       en « plus récents », et le menu de tri ne propose alors que « plus récents » et « plus anciens ». Recherche,
@@ -159,9 +160,8 @@ Priorités : **M** = indispensable (v1), **S** = souhaitable, **C** = bonus.
 - [ ] Sur la fiche, dans le bloc d'informations : « Metacritic » et la note seule (« 85 », sans « /100 ») aux **couleurs Metacritic** (vert ≥ 75, jaune
       50 à 74, rouge < 50), avec un **lien** vers la page Metacritic du jeu quand il est connu ; « — » sans note. La source
       est citée en pied de fiche (« note Metacritic via Wikipédia »).
-- [ ] Dans le catalogue, une pastille **avec le seul chiffre** (« 85 ») **en surimpression dans le coin en haut à droite
-      de la jaquette**, aux **couleurs Metacritic** comme sur la fiche, en grille comme en liste (v1.30, demande du
-      propriétaire ; elle remplace l'étiquette de la ligne JAP / US / PAL). Un jeu sans note n'a pas de pastille.
+- [ ] La note n'est **pas** affichée sur les vignettes du catalogue (grille, liste, frise ; v1.58, demande du
+      propriétaire) ; elle reste utilisée pour le tri « Mieux notés » et les statistiques.
 - [ ] Une note par jeu (celle de sa console ; pas de note par région).
 
 #### US-25 — Voir le prix demandé sur eBay (M, SPEC v1.42)

@@ -11,7 +11,6 @@ import {
 import { CouvertureCarte, EtiquettesGuide } from "./CarteGuide";
 import { EtiquetteAVenir } from "./EtiquetteAVenir";
 import { Jaquette } from "./Jaquette";
-import { NoteMetacritic } from "./NoteMetacritic";
 
 /**
  * Vue « Frise » du catalogue (US-02, SPEC v1.38, maquette `docs/maquettes/frise.png`) : une ligne verticale, l'année
@@ -119,7 +118,6 @@ export function Frise({
                         // Grande jaquette à sa forme réelle (boîtes N64 européennes à l'horizontale, cartes carrées…).
                         formeReelle
                       />
-                      <NoteMetacritic note={v.jeu.metacritic} />
                       {jeuPossede(v) && <MarquePossede surPhoto />}
                     </div>
                   )}
