@@ -76,6 +76,13 @@ export default async function PageProfil() {
         <MaCollection resume={resume} badges={badges.gagnes.length} />
         <Badges gagnes={badges.gagnes} prochains={badges.prochains} />
         <DerniersAjouts ajouts={ajouts} />
+        <Link
+          href="/profil/clz"
+          className="flex items-center justify-between rounded-xl border border-bordure bg-carte p-4 text-sm font-semibold"
+        >
+          Synchroniser ma collection (CLZ)
+          <span aria-hidden="true">›</span>
+        </Link>
         <ModifierProfil pseudo={profil.pseudo} avatar={avatar} />
         {proprietaire && (
           <Link

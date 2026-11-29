@@ -2,10 +2,11 @@
 
 > Étape 2 du playbook : **comment** construire ce que décrit `docs/SPEC.md` v1.2.
 >
-> Version 1.47 — 26/11/2026 — statut : **à valider**
+> Version 1.48 — 28/11/2026 — statut : **à valider**
 >
 > | Version | Date | Changements |
 > |---|---|---|
+> | 1.48 | 28/11/2026 | **ADR-22 — Synchronisation CLZ Cloud** (US-34, SPEC v1.59) : `cloud.clz.com` protégé par Cloudflare et sans API publique → import d'un export XML / CSV lu localement dans le navigateur (`src/lib/collection/clz.ts`), écriture dans `possessions` sous RLS (`src/app/actions/clz.ts`), page `/profil/clz`, aucune migration |
 > | 1.47 | 26/11/2026 | ADR-20 point 6 : boîte US du My Nintendo Store recadrée (marge transparente et boîtier rouge retirés, gabarit de gamecartdb, `src/lib/jaquettes/boite-nintendo.ts`) ; une image en largeur n'est pas une boîte (vignette neutre) ; page `/admin/import/annonces` |
 > | 1.46 | 26/11/2026 | **ADR-19 point 2 révisé — couvertures Amazon Japon copiées** (SPEC v1.52, choix du propriétaire du 26/11) : étude des 159 guides (Amazon 159 / 159, ≈ 350 × 500 contre 300 × 427 chez Google) ; bucket public `guides`, colonne `guides.couverture` (migration 0035), script `couvertures-amazon.mjs` ; conditions d'Amazon : risque accepté ; plan en 4 PR |
 > | 1.45 | 26/11/2026 | ADR-20 point 6 précisé (choix du propriétaire du 26/11) : régions d'un même jeu regroupées (Europe et US au titre identique, titres anglais de Nintendo Europe ; Japon au titre anglais cité ou au même jour, sinon menu « même jeu que ») ; jaquette : seule la boîte US du My Nintendo Store (les images de Nintendo Japon et Europe ne sont pas des boîtes) |
@@ -943,6 +944,22 @@ les mêmes fichiers que l'ADR-10 (dépôts `Nintendo_-_Game_Boy_Color`).
    coche, carte → fiche, bascule, bloc de la fiche du jeu, case « Je l'ai » (projet `*-admin`) ; jamais les sources en
    direct.
 9. **Plus tard** : badges amiibo, boîtes JAP et PAL, page d'administration des amiibo, nouveaux amiibo (même script).
+
+**ADR-22 — Synchronisation de collection depuis CLZ Cloud : import local XML / CSV, aucune migration (US-34, SPEC v1.59).**
+1. **Pourquoi pas de synchronisation automatique en tâche de fond :** `cloud.clz.com` est protégé par un défi
+   anti-robots Cloudflare (`HTTP 403`, `cf-mitigated: challenge`) et CLZ ne propose pas d'API publique. L'export
+   officiel **XML** (complet : `region`, `upc`, `collectionstatus`, `gameitemtype`) ou **CSV** de CLZ Cloud reste
+   donc la source fiable et durable, relançable à volonté depuis l'iPhone.
+2. **Lecture côté navigateur, écriture côté serveur :** les exports XML CLZ dépassent souvent 2 Mo (descriptions HTML
+   en CDATA). Le fichier est lu et rapproché dans le navigateur (`src/lib/collection/clz.ts`, module pur) contre un
+   extrait léger du catalogue mis en cache 5 min (`src/lib/profil/clz.ts`, étiquette `catalogue`). Seule la liste
+   finale `{ ajouts, retraits }` validée par le collectionneur est envoyée à la Server Action
+   (`src/app/actions/clz.ts`), qui vérifie la session et écrit dans `possessions` sous RLS (`user_id = auth.uid()`).
+   Aucune migration de base ; le trigger `0038_souhaits.sql` retire automatiquement les jeux nouvellement possédés
+   de la liste de souhaits.
+3. **Régions :** priorité `Region` CLZ → console japonaise (`Famicom` / `Super Famicom` → JAP) → code JAN (`45`/`49`
+   sur 13 chiffres → JAP) → sortie unique du jeu → région par défaut choisie (`PAL`). La balise XML `<coreregion>`
+   n'est pas utilisée (elle reflète la base CLZ Core, pas la boîte possédée).
 
 ## 5. Modèle de données
 
