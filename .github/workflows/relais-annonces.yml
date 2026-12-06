@@ -1,0 +1,40 @@
+name: Relais des annonces
+
+# Lit les jeux Nintendo à venir (Japon, Europe, États-Unis) et dépose annonces.json dans le bucket privé « gametdb »
+# de Supabase, où l'administration (/admin/import/annonces) les compare au catalogue Switch / Switch 2.
+# Lancé chaque lundi matin, à la main depuis l'onglet Actions, ou lors d'une mise à jour du relais sur main.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/relais-annonces.mjs"
+      - ".github/workflows/relais-annonces.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relais-annonces
+  cancel-in-progress: false
+
+jobs:
+  relais:
+    name: Mettre à jour annonces.json dans Supabase
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Relayer les annonces Nintendo vers Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/relais-annonces.mjs
