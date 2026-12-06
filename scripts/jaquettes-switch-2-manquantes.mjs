@@ -81,6 +81,27 @@ const BOITES = [
     "gamecartdb",
     "https://gamecartdb.com/covers/rel-western-metroid-ravenous--europe.webp",
   ],
+  [
+    "kirby-and-the-world-beyond",
+    "JAP",
+    "url",
+    "nintendo",
+    "https://shop.r10s.jp/book/cabinet/5394/4902370555394.jpg",
+  ],
+  [
+    "kirby-and-the-world-beyond",
+    "US",
+    "nintendo",
+    "gamecartdb",
+    "https://assets.nintendo.com/image/upload/f_png/q_auto/ncom/My%20Nintendo%20Store/EN-US/Nintendo%20Switch%202/Software/125703-nintendo-kirby-and-the-world-beyond-2000x2000",
+  ],
+  [
+    "kirby-and-the-world-beyond",
+    "PAL",
+    "url",
+    "gamecartdb",
+    "https://www.micromania.fr/dw/image/v2/BCRB_PRD/on/demandware.static/-/Sites-masterCatalog_Micromania/default/dw043748e5/images/high-res/173851.jpg?sw=1080&sh=1080&sm=fit",
+  ],
 ];
 
 const TAILLES = [300, 600, 768];
@@ -114,15 +135,28 @@ async function telecharger(url) {
   }
 }
 
-/** Retire le boîtier plastique rouge Switch 2 s'il est détecté ; laisse la jaquette plate intacte. */
+/** Retire la marge transparente (My Nintendo Store) et le boîtier plastique rouge Switch 2 s'il est détecté. */
 async function preparerJaquette(image, nomGabarit) {
-  const meta = await sharp(image, { limitInputPixels: 40_000_000 }).metadata();
+  let travail = image;
+  let meta = await sharp(travail, { limitInputPixels: 40_000_000 }).metadata();
+  if (
+    meta.hasAlpha &&
+    meta.width &&
+    meta.height &&
+    meta.height < meta.width * 1.3
+  ) {
+    travail = await sharp(travail, { limitInputPixels: 40_000_000 })
+      .trim()
+      .png()
+      .toBuffer();
+    meta = await sharp(travail, { limitInputPixels: 40_000_000 }).metadata();
+  }
   if (!meta.width || !meta.height || meta.height < meta.width * 1.3) {
     throw new Error(
       `image non portrait (${meta.width ?? "?"}×${meta.height ?? "?"})`,
     );
   }
-  const { data, info } = await sharp(image, { limitInputPixels: 40_000_000 })
+  const { data, info } = await sharp(travail, { limitInputPixels: 40_000_000 })
     .extract({ left: 0, top: 0, width: meta.width - 2, height: meta.height })
     .removeAlpha()
     .raw()
@@ -130,14 +164,14 @@ async function preparerJaquette(image, nomGabarit) {
   const boitierDetecte = aUnBoitier(data, info.width, info.height);
   if (!boitierDetecte) {
     return {
-      image,
+      image: travail,
       boitierDetecte: false,
       avant: `${meta.width}×${meta.height}`,
       apres: `${meta.width}×${meta.height}`,
     };
   }
   const zone = zoneSansBoitier(meta.width, meta.height, GABARITS[nomGabarit]);
-  const recadree = await sharp(image, { limitInputPixels: 40_000_000 })
+  const recadree = await sharp(travail, { limitInputPixels: 40_000_000 })
     .extract(zone)
     .png()
     .toBuffer();

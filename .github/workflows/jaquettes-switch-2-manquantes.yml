@@ -4,6 +4,10 @@ name: Jaquettes Switch 2 manquantes
 # Idempotent : seules les sorties encore sans jaquette (jaquette_path IS NULL) sont remplies.
 # Se déclenche une fois au merge sur main (si le script change) et peut être relancé à la main depuis l'onglet Actions.
 on:
+  workflow_run:
+    workflows: ["Déploiement du schéma"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -25,7 +29,7 @@ concurrency:
 jobs:
   importer:
     name: Importer les jaquettes Switch 2 manquantes
-    if: github.ref_name == 'main'
+    if: github.ref_name == 'main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
