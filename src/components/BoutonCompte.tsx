@@ -17,7 +17,7 @@ export function BoutonCompte() {
       prefetch={false}
       aria-label={libelle}
       title={libelle}
-      className={`flex size-11 shrink-0 items-center justify-center rounded-full ${
+      className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-full sm:w-11 ${
         connecte ? "text-accent" : "text-texte-doux"
       }`}
     >
