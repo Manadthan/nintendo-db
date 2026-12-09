@@ -57,7 +57,7 @@ export function BoutonTheme() {
       onClick={() => appliquerTheme(themeSuivant(theme))}
       aria-label={`${LIBELLES[theme]} (changer)`}
       title={LIBELLES[theme]}
-      className="flex size-11 shrink-0 items-center justify-center rounded-full text-texte-doux"
+      className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-texte-doux sm:w-11"
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         {ICONES[theme]}

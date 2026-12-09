@@ -22,7 +22,7 @@ function LienIcone({
       aria-label={libelle}
       title={libelle}
       aria-current={courant ? "page" : undefined}
-      className={`flex size-11 shrink-0 items-center justify-center rounded-full ${
+      className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-full sm:w-11 ${
         courant ? "bg-accent-doux text-accent-fonce" : "text-texte-doux"
       }`}
     >
@@ -56,10 +56,10 @@ export function EnTete({ page }: { page?: "catalogue" | "a-propos" }) {
   return (
     <header className="sticky top-0 z-30 border-b border-bordure bg-carte">
       {/* Ordinateur : contenu centré, même largeur que le catalogue (SPEC v1.36). */}
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1 pr-1 pl-4">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1 pr-1 pl-3 sm:pl-4">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 font-titre text-[19px] font-bold tracking-tight"
+          className="flex shrink-0 items-center gap-1.5 font-titre text-[17px] font-bold tracking-tight sm:gap-2 sm:text-[19px]"
         >
           <Logo />
           Nintendo DB
@@ -69,7 +69,7 @@ export function EnTete({ page }: { page?: "catalogue" | "a-propos" }) {
             href={URL_HUB}
             aria-label="Hub des sites"
             title="Hub des sites"
-            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-texte-doux"
+            className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-texte-doux sm:w-11"
           >
             <svg
               width="21"
