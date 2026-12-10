@@ -84,17 +84,17 @@ async function chargerPossessionsProprietaire(voir: {
   guides: boolean;
   amiibo: boolean;
 }): Promise<ReadonlySet<string>> {
+  // Tous les comptes « propriétaire » sont la même personne (la migration 0024 a promu les 2 comptes du projet
+  // Supabase partagé, créés au même instant) : leurs possessions sont réunies. Prendre « le premier » tombait sur
+  // un compte vide et le Hub affichait 0 jeu possédé.
   const admin = createSupabaseAdminClient();
-  const { data: proprietaire, error } = await admin
+  const { data: proprietaires, error } = await admin
     .from("profils")
     .select("user_id")
-    .eq("role", "proprietaire")
-    .order("cree_le")
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error(`Propriétaire illisible : ${error.message}`);
-  if (!proprietaire) return new Set();
-  const userId = proprietaire.user_id;
+    .eq("role", "proprietaire");
+  if (error) throw new Error(`Propriétaires illisibles : ${error.message}`);
+  const userIds = (proprietaires ?? []).map((p) => p.user_id);
+  if (userIds.length === 0) return new Set();
 
   const [jeux, amiibo, guides] = await Promise.all([
     voir.jeux
@@ -103,7 +103,8 @@ async function chargerPossessionsProprietaire(voir: {
             admin
               .from("possessions")
               .select("game_id, region")
-              .eq("user_id", userId)
+              .in("user_id", userIds)
+              .order("user_id")
               .order("game_id")
               .order("region")
               .range(de, a),
@@ -116,7 +117,8 @@ async function chargerPossessionsProprietaire(voir: {
             admin
               .from("possessions_amiibo")
               .select("amiibo_id")
-              .eq("user_id", userId)
+              .in("user_id", userIds)
+              .order("user_id")
               .order("amiibo_id")
               .range(de, a),
           "Possessions amiibo",
@@ -128,7 +130,8 @@ async function chargerPossessionsProprietaire(voir: {
             admin
               .from("possessions_guides")
               .select("guide_id")
-              .eq("user_id", userId)
+              .in("user_id", userIds)
+              .order("user_id")
               .order("guide_id")
               .range(de, a),
           "Possessions guides",
